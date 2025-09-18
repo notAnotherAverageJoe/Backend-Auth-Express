@@ -19,7 +19,34 @@ async function createUser(username, email, password) {
     const hashedPassword = await bcrypt.hash(password, 12);
     const newUser =
       "INSERT INTO users (username, email, password) VALUES($1,$2,$3) RETURNING id, username, email";
+    const result = await db.query(newUser, [username, email, hashedPassword]);
+    return result.rows[0];
   } catch (error) {
     console.error("Failed to create new user model error", error);
+  }
+}
+
+async function userChanges(id, usersInfo) {
+  try {
+    const { username, email, password } = usersInfo;
+    if (!username || !email || !password) {
+      throw new Error("Missing required user information");
+    }
+    const updateQuery =
+      "UPDATE users SET username = $1, email = $2, password = $3 WHERE id = $4 RETURNING *";
+    const result = await db.query(updateQuery, [username, email, password, id]);
+    return result.rows[0];
+  } catch (error) {
+    console.error("Failed to update users information", error);
+  }
+}
+
+async function deleteUserById(id) {
+  try {
+    if (!id) {
+      throw new Error("No Id Found");
+    }
+  } catch (error) {
+    console.error("Failed to delete user");
   }
 }
