@@ -7,3 +7,9 @@ async function searchForUser() {
   const result = await db.query(usersQuery);
   return result.rows;
 }
+// check for account with matching email
+async function getUserByEmail(email) {
+  const emailQuery = "SELECT * FROM users WHERE email = $1";
+  const results = await db.query(emailQuery, [email]);
+  return results.rows[0];
+}
