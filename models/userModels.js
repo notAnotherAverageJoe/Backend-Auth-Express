@@ -57,3 +57,11 @@ async function deleteUserById(id) {
     throw error;
   }
 }
+
+module.exports = {
+  searchForUser,
+  getUserByEmail,
+  createUser,
+  userChanges,
+  deleteUserById,
+};
