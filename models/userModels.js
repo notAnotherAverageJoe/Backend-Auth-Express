@@ -46,7 +46,14 @@ async function deleteUserById(id) {
     if (!id) {
       throw new Error("No Id Found");
     }
+    const deleteUserQuery = "DELETE FROM users WHERE id = $1";
+    const result = await db.query(deleteUserQuery, [id]);
+    if (result.rowCount === 0) {
+      throw new Error("User not found");
+    }
+    return { message: "User deleted", user: result.rows[0] };
   } catch (error) {
-    console.error("Failed to delete user");
+    console.error("Failed to delete user", error);
+    throw error;
   }
 }
