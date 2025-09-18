@@ -13,7 +13,7 @@ async function getUserByEmail(email) {
   const results = await db.query(emailQuery, [email]);
   return results.rows[0];
 }
-
+// create a new user
 async function createUser(username, email, password) {
   try {
     const hashedPassword = await bcrypt.hash(password, 12);
@@ -25,7 +25,7 @@ async function createUser(username, email, password) {
     console.error("Failed to create new user model error", error);
   }
 }
-
+// update an existing user
 async function userChanges(id, usersInfo) {
   try {
     const { username, email, password } = usersInfo;
@@ -40,7 +40,7 @@ async function userChanges(id, usersInfo) {
     console.error("Failed to update users information", error);
   }
 }
-
+// delete a existing user
 async function deleteUserById(id) {
   try {
     if (!id) {
