@@ -38,3 +38,22 @@ const userFoundWithTheEmail = async (req, res) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 };
+
+const registerUser = async (req, res) => {
+  const { username, email, password } = req.body;
+  if (!username || !email || !password) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+
+  try {
+    const checkForUser = await userModels.getUserByEmail(email);
+    if (checkForUser) {
+      return res.status(400).json({ error: "Email already exists" });
+    }
+    const user = await userModels.createUser(username, email, password);
+    return res.status(201).json({ message: "New user created", newUser: user });
+  } catch (error) {
+    console.error("Failed to register new user", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
