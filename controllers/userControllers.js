@@ -126,7 +126,7 @@ const deleteUser = async (req, res) => {
 module.exports = {
   collectAllUsers,
   userFoundWithTheEmail,
-  registerUer,
+  registerUser,
   userLogin,
   updateUser,
   deleteUser,
