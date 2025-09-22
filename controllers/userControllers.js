@@ -57,3 +57,77 @@ const registerUser = async (req, res) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 };
+
+const userLogin = async (req, res) => {
+  try {
+    const { username, email, password } = req.body;
+    const user = await userModels.getUserByEmail(email);
+    if (!user) {
+      res.status(401).json({ message: "Invalid email or password" });
+    }
+    const matching = await auth.compare(password, user.password);
+    if (!matching) {
+      return res.status(401).json({ error: "invalid password or email" });
+    }
+
+    const token = jwt.sign(
+      { id: user.id, email: user.email, username: user.username },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      }
+    );
+    // debugging only
+    console.log({
+      userId: user.id,
+      userEmail: user.email,
+      name: user.username,
+    });
+    return res.status(200).json({ message: "Successfully logged in!", token });
+  } catch (error) {
+    console.error("Login failed", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const updateUser = async (req, res) => {
+  const { id } = req.params;
+  const { username, email, password } = req.body;
+  try {
+    const user = await userModels.userChanges(id, {
+      username,
+      email,
+      password,
+    });
+
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+    }
+    return res.json({ user });
+  } catch (error) {
+    console.error("Failed to update user", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  const id = req.user.id;
+  try {
+    const user = await userModels.deleteUserById(id);
+    if (!user || user.rowCount === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({ message: "User deleted" });
+  } catch (error) {
+    console.error("delete controller failed to remove user", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+module.exports = {
+  collectAllUsers,
+  userFoundWithTheEmail,
+  registerUer,
+  userLogin,
+  updateUser,
+  deleteUser,
+};
